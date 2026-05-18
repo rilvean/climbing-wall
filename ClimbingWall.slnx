@@ -1,0 +1,4 @@
+<Solution>
+    <Project Path="ClimbingWall.Api/ClimbingWall.Api.csproj"/>
+    <Project Path="ClimbingWall.Persistence/ClimbingWall.Persistence.csproj"/>
+</Solution>
