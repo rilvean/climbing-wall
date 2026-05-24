@@ -5,12 +5,12 @@ public class InstructorProfile
     public Guid UserId { get; init; }
     public required string Description { get; set; }
 
-    public DateTime EmploymentDate
+    public DateOnly EmploymentDate
     {
         get;
         set
         {
-            if (value > DateTime.UtcNow)
+            if (value > DateOnly.FromDateTime(DateTime.UtcNow))
                 throw new ArgumentOutOfRangeException(
                     nameof(EmploymentDate),
                     EmploymentDate,
@@ -28,7 +28,7 @@ public class InstructorProfile
             var today = DateTime.UtcNow;
             var years = today.Year - EmploymentDate.Year;
 
-            if (EmploymentDate.Date > today.AddYears(-years))
+            if (EmploymentDate > DateOnly.FromDateTime(today.AddYears(-years)))
                 years--;
 
             return years + PreviousExperienceYears;

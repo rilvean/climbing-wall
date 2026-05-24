@@ -38,7 +38,7 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(x => x.Gender);
 
         builder.Property(x => x.BirthDate)
-            .HasColumnType("datetime2")
+            .HasColumnType("date")
             .HasPrecision(0)
             .IsRequired();
 

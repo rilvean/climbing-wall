@@ -9,14 +9,13 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ClimbingWall.Api.Controllers;
 
-[Route("[controller]")]
 [ApiController]
-public class AuthorizationController : ControllerBase
+[Route("[controller]")]
+public class AuthorizationController(AppDbContext db) : ControllerBase
 {
     [HttpPost("[action]")]
     public async Task<ActionResult<Guid>> Register(
-        RegisterRequest request,
-        AppDbContext db)
+        RegisterRequest request)
     {
         var exists = await db.Users
             .AnyAsync(x => x.Email == request.Email);
@@ -33,7 +32,7 @@ public class AuthorizationController : ControllerBase
             Role = UserRole.Client,
             Fullname = request.Fullname,
             PhoneNumber = PhoneNumber.Create(request.PhoneNumber),
-            BirthDate = request.BirthDate.ToDateTime(TimeOnly.MinValue),
+            BirthDate = request.BirthDate,
             Gender = request.Gender,
         };
 
@@ -47,7 +46,6 @@ public class AuthorizationController : ControllerBase
     [HttpPost("[action]")]
     public async Task<ActionResult> Login(
         LoginRequest request,
-        AppDbContext db,
         JwtProvider jwtProvider)
     {
         var user = await db.Users
@@ -60,19 +58,17 @@ public class AuthorizationController : ControllerBase
             request.Password,
             user.PasswordHash);
 
-        if (!validPassword)
-            return Unauthorized();
+        if (!validPassword) return Unauthorized();
 
         var token = jwtProvider.Generate(user);
 
         return Ok(new { AccessToken = token });
     }
 
-    [Authorize(Roles = "Administrator")]
     [HttpPost("Register/Instructor")]
+    [Authorize(Roles = "Administrator")]
     public async Task<ActionResult<Guid>> RegisterInstructor(
-        RegisterInstructorRequest request,
-        AppDbContext db)
+        RegisterInstructorRequest request)
     {
         var exists = await db.Users
             .AnyAsync(x => x.Email == request.Email);
@@ -89,20 +85,18 @@ public class AuthorizationController : ControllerBase
             Role = UserRole.Instructor,
             Fullname = request.Fullname,
             PhoneNumber = PhoneNumber.Create(request.PhoneNumber),
-            BirthDate = request.BirthDate.ToDateTime(TimeOnly.MinValue),
+            BirthDate = request.BirthDate,
             Gender = request.Gender,
         };
 
         var profile = new InstructorProfile()
         {
-            UserId = user.Id,
             User = user,
             Description = request.Description,
-            EmploymentDate = request.EmploymentDate.ToDateTime(TimeOnly.MinValue),
+            EmploymentDate = request.EmploymentDate,
             PreviousExperienceYears = request.PreviousExperienceYears
         };
 
-        db.Users.Add(user);
         db.InstructorProfiles.Add(profile);
 
         await db.SaveChangesAsync();

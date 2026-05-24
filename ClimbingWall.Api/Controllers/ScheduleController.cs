@@ -1,6 +1,5 @@
 using ClimbingWall.Persistence;
 using ClimbingWall.Persistence.Enums;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -8,10 +7,10 @@ namespace ClimbingWall.Api.Controllers;
 
 [Route("[controller]")]
 [ApiController]
-public class ScheduleController : ControllerBase
+public class ScheduleController(AppDbContext db) : ControllerBase
 {
     [HttpGet("[action]")]
-    public async Task<ActionResult<List<TrainingScheduleDto>>> Get(AppDbContext db)
+    public async Task<ActionResult<List<TrainingScheduleDto>>> Get()
     {
         return await db.TrainingSessions
             .AsNoTracking()

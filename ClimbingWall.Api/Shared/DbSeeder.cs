@@ -8,7 +8,7 @@ namespace ClimbingWall.Api.Shared;
 
 public static class DbSeeder
 {
-    public async static Task SeedAsync(AppDbContext db)
+    public static async Task SeedAsync(AppDbContext db)
     {
         if (await db.Users.AnyAsync())
             return;
@@ -16,15 +16,15 @@ public static class DbSeeder
         var admin = new User
         {
             Fullname = "admin",
-            Email = Email.Create("admin@admin.com"),
+            Email = Email.Create("admin@admin.admin"),
             PhoneNumber = PhoneNumber.Create("9999999999"),
             PasswordHash = BCrypt.Net.BCrypt.HashPassword("admin"),
             Role = UserRole.Administrator,
             Gender = Gender.Unknown,
-            BirthDate = new DateTime(2000, 1, 1),
+            BirthDate = new DateOnly(2000, 1, 1),
             IsDeleted = false
         };
-            
+
         var instructor1 = new User
         {
             Fullname = "John Instructor",
@@ -33,7 +33,7 @@ public static class DbSeeder
             PasswordHash = BCrypt.Net.BCrypt.HashPassword("hash"),
             Role = UserRole.Instructor,
             Gender = Gender.Male,
-            BirthDate = new DateTime(1990, 1, 1),
+            BirthDate = new DateOnly(1990, 1, 1),
             IsDeleted = false
         };
 
@@ -45,7 +45,7 @@ public static class DbSeeder
             PasswordHash = BCrypt.Net.BCrypt.HashPassword("hash"),
             Role = UserRole.Instructor,
             Gender = Gender.Female,
-            BirthDate = new DateTime(1995, 5, 10),
+            BirthDate = new DateOnly(1995, 5, 10),
             IsDeleted = false
         };
 
@@ -57,7 +57,7 @@ public static class DbSeeder
             PasswordHash = BCrypt.Net.BCrypt.HashPassword("hash"),
             Role = UserRole.Client,
             Gender = Gender.Female,
-            BirthDate = new DateTime(2000, 3, 15),
+            BirthDate = new DateOnly(2000, 3, 15),
             IsDeleted = false
         };
 
@@ -69,11 +69,12 @@ public static class DbSeeder
             PasswordHash = BCrypt.Net.BCrypt.HashPassword("hash"),
             Role = UserRole.Client,
             Gender = Gender.Male,
-            BirthDate = new DateTime(1999, 8, 20),
+            BirthDate = new DateOnly(1999, 8, 20),
             IsDeleted = false
         };
 
         await db.Users.AddRangeAsync(
+            admin,
             instructor1,
             instructor2,
             client1,
@@ -83,7 +84,7 @@ public static class DbSeeder
         {
             UserId = instructor1.Id,
             Description = "Experienced climbing instructor",
-            EmploymentDate = new DateTime(2018, 1, 1),
+            EmploymentDate = new DateOnly(2018, 1, 1),
             PreviousExperienceYears = 3,
             User = instructor1
         };
@@ -92,7 +93,7 @@ public static class DbSeeder
         {
             UserId = instructor2.Id,
             Description = "Bouldering specialist",
-            EmploymentDate = new DateTime(2020, 6, 1),
+            EmploymentDate = new DateOnly(2020, 6, 1),
             PreviousExperienceYears = 2,
             User = instructor2
         };

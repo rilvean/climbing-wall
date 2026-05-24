@@ -29,12 +29,12 @@ public class User
     public UserRole Role { get; set; } = UserRole.Client;
     public Gender Gender { get; set; } = Gender.Unknown;
 
-    public DateTime BirthDate
+    public DateOnly BirthDate
     {
         get;
         set
         {
-            if (value >= DateTime.UtcNow)
+            if (value >= DateOnly.FromDateTime(DateTime.UtcNow))
                 throw new ArgumentOutOfRangeException(
                     nameof(BirthDate),
                     BirthDate,

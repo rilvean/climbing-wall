@@ -14,7 +14,7 @@ public class InstructorProfileConfiguration : IEntityTypeConfiguration<Instructo
             .IsRequired();
 
         builder.Property(x => x.EmploymentDate)
-            .HasColumnType("datetime2")
+            .HasColumnType("date")
             .HasPrecision(0)
             .IsRequired();
 
