@@ -5,11 +5,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ClimbingWall.Api.Controllers;
 
-[Route("[controller]")]
 [ApiController]
+[Route("schedule")]
 public class ScheduleController(AppDbContext db) : ControllerBase
 {
-    [HttpGet("[action]")]
+    [HttpGet]
     public async Task<ActionResult<List<TrainingScheduleDto>>> Get()
     {
         return await db.TrainingSessions
@@ -21,7 +21,7 @@ public class ScheduleController(AppDbContext db) : ControllerBase
                 ts.Training.DurationMins,
                 ts.StartDate,
                 ts.Price,
-                new InstructorScheduleDto(
+                new ScheduleInstructorDto(
                     db.Users
                         .Where(u => u.Id == ts.InstructorId)
                         .Select(u => u.Fullname)
@@ -51,11 +51,11 @@ public record TrainingScheduleDto(
     int DurationMins,
     DateTime StartDate,
     decimal Price,
-    InstructorScheduleDto? Instructor,
+    ScheduleInstructorDto? Instructor,
     int BookingsCount
 );
 
-public record InstructorScheduleDto(
+public record ScheduleInstructorDto(
     string Name,
     int ExperienceYears,
     double Rating);

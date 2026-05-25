@@ -11,10 +11,10 @@ using Microsoft.EntityFrameworkCore;
 namespace ClimbingWall.Api.Controllers;
 
 [ApiController]
-[Route("[controller]")]
+[Route("auth")]
 public class AuthorizationController(AppDbContext db) : ControllerBase
 {
-    [HttpPost("[action]")]
+    [HttpPost("register")]
     public async Task<ActionResult<Guid>> Register(
         RegisterRequest request)
     {
@@ -44,7 +44,7 @@ public class AuthorizationController(AppDbContext db) : ControllerBase
         return Ok(user.Id);
     }
 
-    [HttpPost("[action]")]
+    [HttpPost("login")]
     public async Task<ActionResult> Login(
         LoginRequest request,
         [FromServices] JwtProvider jwtProvider)
@@ -66,7 +66,7 @@ public class AuthorizationController(AppDbContext db) : ControllerBase
         return Ok(new { AccessToken = token });
     }
 
-    [HttpPost("Register/Instructor")]
+    [HttpPost("register/instructor")]
     [Authorize(Roles = "Administrator")]
     public async Task<ActionResult<Guid>> RegisterInstructor(
         RegisterInstructorRequest request)

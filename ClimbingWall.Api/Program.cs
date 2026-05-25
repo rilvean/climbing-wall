@@ -1,9 +1,7 @@
 using System.Text.Json.Serialization;
 using ClimbingWall.Api.Extensions;
 using ClimbingWall.Api.Services;
-using ClimbingWall.Api.Shared;
 using ClimbingWall.Persistence;
-using ClimbingWall.Persistence.Exceptions;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
@@ -24,6 +22,22 @@ builder.Services.AddAuthorization();
 builder.Services.AddSingleton<JwtProvider>();
 
 var app = builder.Build();
+
+app.UseExceptionHandler(appBuilder =>
+{
+    appBuilder.Run(async context =>
+    {
+        var ex = context.Features.Get<IExceptionHandlerFeature>()?.Error;
+
+        context.Response.StatusCode = 500;
+        context.Response.ContentType = "application/json";
+
+        await context.Response.WriteAsJsonAsync(new
+        {
+            message = ex?.Message
+        });
+    });
+});
 
 if (app.Environment.IsDevelopment())
 {
