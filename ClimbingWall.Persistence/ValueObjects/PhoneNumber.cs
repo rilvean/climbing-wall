@@ -6,9 +6,10 @@ namespace ClimbingWall.Persistence.ValueObjects;
 public sealed record PhoneNumber
 {
     public const int MaxLenght = 10;
+    public const string Pattern = @"^\d{10}$";
 
-    public static readonly Regex Regex = new(
-        @"^\d{10}$",
+    private static readonly Regex Regex = new(
+        Pattern,
         RegexOptions.Compiled
     );
 

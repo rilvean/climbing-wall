@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using ClimbingWall.Api.Services;
 using ClimbingWall.Persistence;
 using ClimbingWall.Persistence.Enums;
@@ -46,7 +47,7 @@ public class AuthorizationController(AppDbContext db) : ControllerBase
     [HttpPost("[action]")]
     public async Task<ActionResult> Login(
         LoginRequest request,
-        JwtProvider jwtProvider)
+        [FromServices] JwtProvider jwtProvider)
     {
         var user = await db.Users
             .FirstOrDefaultAsync(x => x.Email == request.Email);
@@ -106,22 +107,43 @@ public class AuthorizationController(AppDbContext db) : ControllerBase
 }
 
 public record RegisterRequest(
+    [Required]
+    [MaxLength(Email.MaxLenght)]
+    [RegularExpression(Email.Pattern)]
     string Email,
-    string Password,
+    [Required] string Password,
+    [Required]
+    [MaxLength(User.MaxNameLength)]
     string Fullname,
+    [Required]
+    [MaxLength(PhoneNumber.MaxLenght)]
+    [RegularExpression(PhoneNumber.Pattern)]
     string PhoneNumber,
-    DateOnly BirthDate,
-    Gender Gender);
+    [Required] DateOnly BirthDate,
+    [Required] Gender Gender);
 
 public record RegisterInstructorRequest(
+    [Required]
+    [MaxLength(Email.MaxLenght)]
+    [RegularExpression(Email.Pattern)]
     string Email,
-    string Password,
+    [Required] string Password,
+    [Required]
+    [MaxLength(User.MaxNameLength)]
     string Fullname,
+    [Required]
+    [MaxLength(PhoneNumber.MaxLenght)]
+    [RegularExpression(PhoneNumber.Pattern)]
     string PhoneNumber,
-    DateOnly BirthDate,
-    Gender Gender,
-    string Description,
-    DateOnly EmploymentDate,
-    int PreviousExperienceYears);
+    [Required] DateOnly BirthDate,
+    [Required] Gender Gender,
+    [Required] string Description,
+    [Required] DateOnly EmploymentDate,
+    [Required] int PreviousExperienceYears);
 
-public record LoginRequest(string Email, string Password);
+public record LoginRequest(
+    [Required]
+    [MaxLength(Email.MaxLenght)]
+    [RegularExpression(Email.Pattern)]
+    string Email,
+    [Required] string Password);
