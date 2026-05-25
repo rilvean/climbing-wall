@@ -8,9 +8,9 @@ public class ReviewConfiguration : IEntityTypeConfiguration<Review>
 {
     public void Configure(EntityTypeBuilder<Review> builder)
     {
-        builder.HasKey(x => new { x.InstructorId, x.AuthorId });
+        builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.Rating)
+        builder.Property(x => x.AuthorId)
             .IsRequired();
 
         builder.Property(x => x.Comment)
@@ -30,5 +30,8 @@ public class ReviewConfiguration : IEntityTypeConfiguration<Review>
             .WithMany()
             .HasForeignKey(x => x.AuthorId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasIndex(x => new { x.InstructorId, x.AuthorId })
+            .IsUnique();
     }
 }

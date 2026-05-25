@@ -22,14 +22,14 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
             .HasConversion(
                 v => v.ToString(),
                 s => PhoneNumber.Create(s))
-            .HasMaxLength(PhoneNumber.MaxLenght)
+            .HasMaxLength(PhoneNumber.MaxLength)
             .IsRequired();
 
         builder.Property(x => x.Email)
             .HasConversion(
                 v => v.ToString(),
                 s => Email.Create(s))
-            .HasMaxLength(Email.MaxLenght)
+            .HasMaxLength(Email.MaxLength)
             .IsRequired();
 
         builder.Property(x => x.PasswordHash)

@@ -5,7 +5,7 @@ namespace ClimbingWall.Persistence.ValueObjects;
 
 public sealed record Email
 {
-    public const int MaxLenght = 50;
+    public const int MaxLength = 50;
 
     public const string Pattern =
         @"^(?!.*(\.\.|__|\+\+|--))[a-z0-9][a-z0-9._+-]+[a-z0-9]@[a-z][a-z0-9.-]+[a-z0-9]\.[a-z]{2,}$";
@@ -26,7 +26,7 @@ public sealed record Email
 
         value = value.Trim().ToLower();
 
-        if (value.Length > MaxLenght)
+        if (value.Length > MaxLength)
             throw new EmailException("Email is too long.");
 
         if (!Regex.IsMatch(value))

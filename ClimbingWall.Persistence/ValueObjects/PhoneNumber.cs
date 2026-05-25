@@ -5,7 +5,7 @@ namespace ClimbingWall.Persistence.ValueObjects;
 
 public sealed record PhoneNumber
 {
-    public const int MaxLenght = 10;
+    public const int MaxLength = 10;
     public const string Pattern = @"^\d{10}$";
 
     private static readonly Regex Regex = new(
@@ -24,7 +24,7 @@ public sealed record PhoneNumber
 
         value = value.Trim();
 
-        if (value.Length > MaxLenght)
+        if (value.Length > MaxLength)
             throw new PhoneNumberException("Phone number is too long.");
 
         if (!Regex.IsMatch(value))

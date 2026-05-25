@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using ClimbingWall.Api.Extensions;
 using ClimbingWall.Api.Services;
+using ClimbingWall.Api.Shared;
 using ClimbingWall.Persistence;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.EntityFrameworkCore;
@@ -52,14 +53,14 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-// using (var scope = app.Services.CreateScope())
-// {
-//     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-//
-//     db.Database.EnsureDeleted();
-//     await db.Database.MigrateAsync();
-//
-//     await DbSeeder.SeedAsync(db);
-// }
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+    db.Database.EnsureDeleted();
+    await db.Database.MigrateAsync();
+
+    await DbSeeder.SeedAsync(db);
+}
 
 app.Run();

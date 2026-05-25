@@ -128,7 +128,6 @@ public static class DbSeeder
             InstructorId = instructor1.Id,
             StartDate = DateTime.UtcNow.AddDays(2),
             Price = 25,
-            CanBooking = true,
             Training = training1
         };
 
@@ -138,7 +137,6 @@ public static class DbSeeder
             InstructorId = instructor2.Id,
             StartDate = DateTime.UtcNow.AddDays(5),
             Price = 40,
-            CanBooking = true,
             Training = training2
         };
 
@@ -150,21 +148,18 @@ public static class DbSeeder
         {
             UserId = client1.Id,
             TrainingSessionId = session1.Id,
-            Status = BookingStatus.Upcoming
         };
 
         var booking2 = new Booking
         {
             UserId = client2.Id,
             TrainingSessionId = session1.Id,
-            Status = BookingStatus.Upcoming
         };
 
         var booking3 = new Booking
         {
             UserId = client1.Id,
             TrainingSessionId = session2.Id,
-            Status = BookingStatus.Upcoming
         };
 
         await db.Bookings.AddRangeAsync(

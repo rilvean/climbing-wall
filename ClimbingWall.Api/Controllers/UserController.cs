@@ -21,7 +21,9 @@ public class UserController(AppDbContext db) : ControllerBase
     [HttpPatch("profile")]
     public async Task<IActionResult> UpdateProfile(UpdateProfileRequest request)
     {
-        var user = await db.Users.FirstOrDefaultAsync(x => x.Id == UserId);
+        var user = await db.Users
+            .Where(x => x.IsDeleted == false)
+            .FirstOrDefaultAsync(x => x.Id == UserId);
         if (user is null) return NotFound();
 
         if (request.Fullname != null)
@@ -46,15 +48,60 @@ public class UserController(AppDbContext db) : ControllerBase
     [HttpPost("book/{sessionId:guid}")]
     public async Task<IActionResult> Book(Guid sessionId)
     {
-        var session = await db.TrainingSessions.FindAsync(sessionId);
+        var session = await db.TrainingSessions
+            .AsNoTracking()
+            .Where(x => x.Id == sessionId)
+            .Select(x => new
+            {
+                x.Id,
+                x.StartDate,
+                x.CanBooking,
+                x.Training.TrainingType,
+                x.Training.DurationMins
+            })
+            .FirstOrDefaultAsync();
+
         if (session is null || !session.CanBooking)
-            return BadRequest("Cannot book");
+            return BadRequest("Cannot book.");
+
+        var endDate = session.StartDate
+            .AddMinutes(session.DurationMins);
+
+        if (endDate <= DateTime.UtcNow)
+            return BadRequest("Session already ended.");
 
         var exists = await db.Bookings
-            .AnyAsync(x => x.UserId == UserId && x.TrainingSessionId == sessionId);
+            .AsNoTracking()
+            .AnyAsync(x =>
+                x.UserId == UserId &&
+                x.TrainingSessionId == sessionId);
 
         if (exists)
-            return BadRequest("Already booked");
+            return BadRequest("Already booked.");
+
+        var hasConflict = await db.Bookings
+            .AsNoTracking()
+            .Where(x => x.UserId == UserId)
+            .AnyAsync(x =>
+                session.StartDate <
+                x.TrainingSession.StartDate
+                    .AddMinutes(x.TrainingSession.Training.DurationMins)
+                &&
+                endDate >
+                x.TrainingSession.StartDate);
+
+        if (hasConflict)
+            return BadRequest("Training time conflict.");
+
+        if (session.TrainingType == TrainingType.Individual)
+        {
+            var hasBooking = await db.Bookings
+                .AsNoTracking()
+                .AnyAsync(x => x.TrainingSessionId == sessionId);
+
+            if (hasBooking)
+                return BadRequest("Session already booked.");
+        }
 
         db.Bookings.Add(new Booking
         {
@@ -63,6 +110,7 @@ public class UserController(AppDbContext db) : ControllerBase
         });
 
         await db.SaveChangesAsync();
+
         return Ok();
     }
 
@@ -70,15 +118,31 @@ public class UserController(AppDbContext db) : ControllerBase
     public async Task<IActionResult> CancelBooking(Guid sessionId)
     {
         var booking = await db.Bookings
-            .FirstOrDefaultAsync(x => x.UserId == UserId && x.TrainingSessionId == sessionId);
+            .Where(x =>
+                x.UserId == UserId &&
+                x.TrainingSessionId == sessionId)
+            .Select(x => new
+            {
+                Booking = x,
+                x.TrainingSession.StartDate,
+                x.TrainingSession.Training.DurationMins
+            })
+            .FirstOrDefaultAsync();
 
         if (booking is null)
             return NotFound();
 
-        db.Bookings.Remove(booking);
+        var endDate = booking.StartDate
+            .AddMinutes(booking.DurationMins);
+
+        if (endDate <= DateTime.UtcNow)
+            return BadRequest("Session already ended.");
+
+        db.Bookings.Remove(booking.Booking);
+
         await db.SaveChangesAsync();
 
-        return Ok();
+        return NoContent();
     }
 
     [HttpPost("review")]
@@ -116,6 +180,105 @@ public class UserController(AppDbContext db) : ControllerBase
 
         return Ok();
     }
+
+    [HttpGet("profile")]
+    public async Task<ActionResult<UserProfileDto>> GetProfile()
+    {
+        var user = await db.Users
+            .AsNoTracking()
+            .Where(x => x.IsDeleted == false)
+            .FirstOrDefaultAsync(x => x.Id == UserId);
+
+        if (user is null)
+            return NotFound();
+
+        return Ok(new UserProfileDto(
+            user.Id,
+            user.Fullname,
+            user.Email.Value,
+            user.PhoneNumber?.Value,
+            user.Gender,
+            user.BirthDate));
+    }
+
+    [HttpGet("bookings")]
+    public async Task<ActionResult<List<TrainingScheduleDto>>> GetBookings()
+    {
+        return await db.Bookings
+            .AsNoTracking()
+            .Where(b => b.UserId == UserId)
+            .Select(b => b.TrainingSession)
+            .Select(ts => new TrainingScheduleDto(
+                ts.Id,
+                ts.Training.Title,
+                ts.Training.Description,
+                ts.Training.TrainingType,
+                ts.Training.DurationMins,
+                ts.StartDate,
+                ts.Price,
+                new ScheduleInstructorDto(
+                    db.Users
+                        .Where(u =>
+                            u.IsDeleted == false
+                            && u.Id == ts.InstructorId)
+                        .Select(u => u.Fullname)
+                        .FirstOrDefault()
+                    ?? string.Empty,
+                    db.InstructorProfiles
+                        .Where(ip => ip.UserId == ts.InstructorId)
+                        .Select(ip => (int?)ip.ExperienceYears)
+                        .FirstOrDefault()
+                    ?? 0,
+                    db.Reviews
+                        .Where(r => r.InstructorId == ts.InstructorId)
+                        .Select(r => (double?)r.Rating)
+                        .Average()
+                    ?? 0
+                ),
+                db.Bookings.Count(x => x.TrainingSessionId == ts.Id)
+            ))
+            .ToListAsync();
+    }
+
+    [HttpGet("bookings/history")]
+    public async Task<ActionResult<List<TrainingScheduleDto>>> GetBookingsHistory()
+    {
+        return await db.Bookings
+            .AsNoTracking()
+            .Where(b => b.UserId == UserId)
+            .Select(b => b.TrainingSession)
+            .Where(ts => ts.StartDate.AddMinutes(ts.Training.DurationMins) <= DateTime.UtcNow)
+            .Select(ts => new TrainingScheduleDto(
+                ts.Id,
+                ts.Training.Title,
+                ts.Training.Description,
+                ts.Training.TrainingType,
+                ts.Training.DurationMins,
+                ts.StartDate,
+                ts.Price,
+                new ScheduleInstructorDto(
+                    db.Users
+                        .Where(u =>
+                            u.IsDeleted == false
+                            && u.Id == ts.InstructorId)
+                        .Select(u => u.Fullname)
+                        .FirstOrDefault()
+                    ?? string.Empty,
+                    db.InstructorProfiles
+                        .Where(ip => ip.UserId == ts.InstructorId)
+                        .Select(ip => (int?)ip.ExperienceYears)
+                        .FirstOrDefault()
+                    ?? 0,
+                    db.Reviews
+                        .Where(r => r.InstructorId == ts.InstructorId)
+                        .Select(r => (double?)r.Rating)
+                        .Average()
+                    ?? 0
+                ),
+                db.Bookings.Count(x => x.TrainingSessionId == ts.Id)
+            ))
+            .ToListAsync();
+    }
 }
 
 public record UpdateProfileRequest(
@@ -129,3 +292,11 @@ public record AddReviewRequest(
     [Required] Guid InstructorId,
     [Required] [Range(0, 5)] int Rating,
     [MaxLength(Review.CommentMaxLength)] string? Comment);
+
+public record UserProfileDto(
+    Guid Id,
+    string Fullname,
+    string Email,
+    string? PhoneNumber,
+    Gender Gender,
+    DateOnly BirthDate);

@@ -15,10 +15,10 @@ namespace ClimbingWall.Api.Controllers;
 public class AuthorizationController(AppDbContext db) : ControllerBase
 {
     [HttpPost("register")]
-    public async Task<ActionResult<Guid>> Register(
-        RegisterRequest request)
+    public async Task<ActionResult<Guid>> Register(RegisterRequest request)
     {
         var exists = await db.Users
+            .Where(x => x.IsDeleted == false)
             .AnyAsync(x => x.Email == request.Email);
 
         if (exists)
@@ -45,11 +45,12 @@ public class AuthorizationController(AppDbContext db) : ControllerBase
     }
 
     [HttpPost("login")]
-    public async Task<ActionResult> Login(
+    public async Task<ActionResult<LoginResponse>> Login(
         LoginRequest request,
         [FromServices] JwtProvider jwtProvider)
     {
         var user = await db.Users
+            .Where(x => x.IsDeleted == false)
             .FirstOrDefaultAsync(x => x.Email == request.Email);
 
         if (user is null)
@@ -63,15 +64,15 @@ public class AuthorizationController(AppDbContext db) : ControllerBase
 
         var token = jwtProvider.Generate(user);
 
-        return Ok(new { AccessToken = token });
+        return Ok(new LoginResponse(token));
     }
 
     [HttpPost("register/instructor")]
     [Authorize(Roles = "Administrator")]
-    public async Task<ActionResult<Guid>> RegisterInstructor(
-        RegisterInstructorRequest request)
+    public async Task<ActionResult<Guid>> RegisterInstructor(RegisterInstructorRequest request)
     {
         var exists = await db.Users
+            .Where(x => x.IsDeleted == false)
             .AnyAsync(x => x.Email == request.Email);
 
         if (exists)
@@ -108,7 +109,7 @@ public class AuthorizationController(AppDbContext db) : ControllerBase
 
 public record RegisterRequest(
     [Required]
-    [MaxLength(Email.MaxLenght)]
+    [MaxLength(Email.MaxLength)]
     [RegularExpression(Email.Pattern)]
     string Email,
     [Required] string Password,
@@ -116,7 +117,7 @@ public record RegisterRequest(
     [MaxLength(User.MaxNameLength)]
     string Fullname,
     [Required]
-    [MaxLength(PhoneNumber.MaxLenght)]
+    [MaxLength(PhoneNumber.MaxLength)]
     [RegularExpression(PhoneNumber.Pattern)]
     string PhoneNumber,
     [Required] DateOnly BirthDate,
@@ -124,7 +125,7 @@ public record RegisterRequest(
 
 public record RegisterInstructorRequest(
     [Required]
-    [MaxLength(Email.MaxLenght)]
+    [MaxLength(Email.MaxLength)]
     [RegularExpression(Email.Pattern)]
     string Email,
     [Required] string Password,
@@ -132,7 +133,7 @@ public record RegisterInstructorRequest(
     [MaxLength(User.MaxNameLength)]
     string Fullname,
     [Required]
-    [MaxLength(PhoneNumber.MaxLenght)]
+    [MaxLength(PhoneNumber.MaxLength)]
     [RegularExpression(PhoneNumber.Pattern)]
     string PhoneNumber,
     [Required] DateOnly BirthDate,
@@ -143,7 +144,9 @@ public record RegisterInstructorRequest(
 
 public record LoginRequest(
     [Required]
-    [MaxLength(Email.MaxLenght)]
+    [MaxLength(Email.MaxLength)]
     [RegularExpression(Email.Pattern)]
     string Email,
     [Required] string Password);
+
+public record LoginResponse(string AccessToken);

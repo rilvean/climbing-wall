@@ -482,4 +482,6 @@ $RECYCLE.BIN/
 *.swp
 
 # My files
-[Mm]igrations/
+CLAUDE.md
+API_DOCUMENTATION_FOR_ANDROID.md
+v1.json

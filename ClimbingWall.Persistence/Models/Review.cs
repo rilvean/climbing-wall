@@ -4,6 +4,7 @@ public class Review
 {
     public const int CommentMaxLength = 255;
 
+    public Guid Id { get; init; } = Guid.NewGuid();
     public Guid InstructorId { get; init; }
     public Guid AuthorId { get; init; }
 

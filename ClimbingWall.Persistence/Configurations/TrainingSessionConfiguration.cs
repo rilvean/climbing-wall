@@ -35,9 +35,9 @@ public class TrainingSessionConfiguration : IEntityTypeConfiguration<TrainingSes
             .HasForeignKey(x => x.TrainingId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne<User>()
+        builder.HasOne(x => x.Instructor)
             .WithMany()
-            .HasForeignKey(t => t.InstructorId)
+            .HasForeignKey(x => x.InstructorId)
             .OnDelete(DeleteBehavior.Restrict);
     }
 }
