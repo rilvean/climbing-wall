@@ -11,7 +11,7 @@ namespace ClimbingWall.Api.Controllers;
 
 [ApiController]
 [Route("instructor")]
-[Authorize(Roles = "Instructor")]
+// [Authorize(Roles = "Instructor")]
 public class InstructorController(AppDbContext db) : ControllerBase
 {
     private Guid UserId =>

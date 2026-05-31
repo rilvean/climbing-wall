@@ -27,7 +27,7 @@ public class PublicController(AppDbContext db) : ControllerBase
     }
 
     [HttpGet("instructors/{instructorId:guid}")]
-    public async Task<ActionResult<InstructorsDto>> GetInstructor(Guid instructorId)
+    public async Task<ActionResult<InstructorDto>> GetInstructor(Guid instructorId)
     {
         var result = await db.InstructorProfiles
             .Where(x => x.UserId == instructorId)
@@ -41,7 +41,7 @@ public class PublicController(AppDbContext db) : ControllerBase
                     .Select(r => (double?)r.Rating)
                     .Average() ?? 0
             ))
-            .ToListAsync();
+            .FirstOrDefaultAsync();
 
         return Ok(result);
     }
@@ -145,7 +145,7 @@ public record InstructorDto(
 
 public record InstructorsDto(
     Guid InstructorId,
-    string Name,
+    string Fullname,
     int ExperienceYears,
     double Rating);
 
@@ -169,6 +169,6 @@ public record TrainingScheduleDto(
 );
 
 public record ScheduleInstructorDto(
-    string Name,
+    string Fullname,
     int ExperienceYears,
     double Rating);
